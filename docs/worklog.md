@@ -1,5 +1,14 @@
 # 作業記録
 
+## 2026-12-18 依存更新と型エラーの修正
+
+- `wrangler` を 4.152.0 → 4.176.0 (`d2fcce5`)、`hono` を 4.13.13 → 4.13.27 (`d5bb0dd`) に更新して push。hono は 4.13.16 で直った指摘 (RegExpRouter が wildcard middleware を飛ばす、`csrf()` が `<a ping>` の `text/ping` を見逃す、ほか 3 件) への対応。このアプリは `csrf()` を使い、`POST /customers/:id/delete` のようにパスだけで決まる操作があるので `text/ping` の件に形が当てはまっていた。hono 5.0.3 が出ているが、メジャー更新なので 4 系に留めた。
+- 2026-10-24 の `undici` 7.30.1 の override を外した。wrangler 4.176.0 の `miniflare` は `undici` 8.13.1 を要求しており、override が古い版を強制する状態になっていたため。
+- `allowScripts` の `workerd` を 1.20261019.1 → 1.20261216.1 に更新 (`npm install-scripts approve`)。wrangler の更新で workerd の版が変わり、postinstall がブロックされていた。
+- `npm run typecheck` が手元でだけ失敗していたのを修正。`wrangler types` は手元に `.dev.vars` があると `DEV_USER_EMAIL: string` (必須) を `Env` に出し、`src/lib.ts` の `declare global { interface Env { DEV_USER_EMAIL?: string } }` とぶつかっていた (CI は `.dev.vars` が無いので通っていた)。`Env` は拡張せず、`authenticate()` の中で任意の値 (`AuthVars`) として読むようにした。実行時の動作は変わらない。
+- push すると Workers Builds が自動でデプロイする (手で `wrangler deploy` しない)。hono の更新は push の約 20 秒後に version `080776ff…` としてデプロイされたことを確認。
+- 検証: `npm ci`、`npm run typecheck` (`.dev.vars` あり・なしの両方で 0 件)、`npx wrangler deploy --dry-run`、`wrangler dev` で localhost の応答、`npm audit` 0 件、`npm audit --omit=dev --audit-level=high` 0 件。
+
 ## 2026-10-25 Node 更新
 
 - Node の脆弱性対応で 26.12.1 以上にする。`.mise.toml` を `26.11.1` 固定から `latest` に、CI の `setup-node` を `26` から `latest` + `check-latest: true` に変更（ランナーにキャッシュされた古い 26.x を使わないようにするため）。

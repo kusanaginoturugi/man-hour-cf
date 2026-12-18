@@ -74,16 +74,17 @@ export function buildSummaries(
 
 let jwks: ReturnType<typeof createRemoteJWKSet> | undefined
 
-// ACCESS_* は wrangler secret、DEV_USER_EMAIL は .dev.vars で入れる。wrangler types に出ないことがあるので型はここで持つ
-declare global {
-  interface Env {
-    ACCESS_TEAM_DOMAIN?: string
-    ACCESS_AUD?: string
-    DEV_USER_EMAIL?: string
-  }
+// ACCESS_* は wrangler secret、DEV_USER_EMAIL は .dev.vars で入れる。どれも無いことがあるので任意の値として扱う。
+// wrangler types は手元に .dev.vars があるときだけ DEV_USER_EMAIL を必須の string として Env に出すため、
+// Env を拡張すると型がぶつかる。Env は生成された型のままにして、ここで読み替える
+type AuthVars = {
+  ACCESS_TEAM_DOMAIN?: string
+  ACCESS_AUD?: string
+  DEV_USER_EMAIL?: string
 }
 
-export async function authenticate(req: Request, env: Env): Promise<string | null> {
+export async function authenticate(req: Request, workerEnv: Env): Promise<string | null> {
+  const env = workerEnv as unknown as AuthVars
   const host = new URL(req.url).hostname
   if (env.DEV_USER_EMAIL && (host === 'localhost' || host === '127.0.0.1')) {
     return env.DEV_USER_EMAIL.toLowerCase()
