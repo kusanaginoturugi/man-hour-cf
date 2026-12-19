@@ -10,7 +10,7 @@
   },
   "type": "module",
   "dependencies": {
-    "hono": "^4.13.27",
+    "hono": "^5.0.3",
     "jose": "^6.2.13"
   },
   "devDependencies": {
